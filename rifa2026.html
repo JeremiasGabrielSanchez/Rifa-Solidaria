@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Rifa Solidaria</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+color:white;
+text-align:center;
+background:#111;
+position:relative;
+}
+
+/* Fondo con imagen difuminada */
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:url("https://rmnewark.org/wp-content/uploads/2023/09/Group-Photo-2026-zoom-in-2048x837.jpg") center/cover no-repeat;
+opacity:0.2;
+z-index:-1;
+}
+
+/* HEADER */
+
+header{
+background:linear-gradient(90deg,#b8860b,#f2c94c,#b8860b);
+padding:30px;
+font-size:40px;
+font-weight:bold;
+letter-spacing:3px;
+text-shadow:2px 2px 10px black;
+}
+
+/* TARJETAS */
+
+.card{
+background:rgba(0,0,0,0.75);
+padding:20px;
+border-radius:10px;
+max-width:650px;
+margin:20px auto;
+}
+
+/* GRID DE NUMEROS */
+
+.grid{
+display:grid;
+grid-template-columns:repeat(10,1fr);
+gap:8px;
+max-width:650px;
+margin:auto;
+margin-bottom:40px;
+}
+
+.number{
+padding:10px;
+border-radius:6px;
+background:#2ecc71;
+font-weight:bold;
+cursor:pointer;
+transition:0.2s;
+}
+
+.number:hover{
+transform:scale(1.05);
+}
+
+.sold{
+background:#e74c3c;
+}
+
+button{
+margin-top:10px;
+padding:10px 20px;
+border:none;
+border-radius:6px;
+background:#f2c94c;
+font-weight:bold;
+cursor:pointer;
+}
+
+input{
+padding:8px;
+border-radius:6px;
+border:none;
+margin-top:10px;
+}
+
+/* ESTADISTICAS */
+
+.stats{
+margin:15px;
+font-size:18px;
+}
+
+/* FOOTER */
+
+footer{
+margin-top:40px;
+padding:20px;
+background:rgba(0,0,0,0.8);
+font-size:14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+Rifa Solidaria
+</header>
+
+<div class="card">
+
+<p>
+Participa para ayudarme a ir a acompañar en la Ordenación Sacerdotal
+de mi hermano mayor José E. Sánchez y gana premios increíbles.
+</p>
+
+<h3>Premios</h3>
+
+<p>
+🥇 Primer premio: Espejo Hollywood<br>
+🥈 Segundo premio: Organizador de tazas<br>
+🥉 Tercer premio: 3 Porta macetas artesanales
+</p>
+
+<h3>Datos para participar</h3>
+
+<p>
+Alias: <b>jere.haituc</b><br>
+Contacto: <b>3815140101</b>
+</p>
+
+<button onclick="activarAdmin()">Modo organizador</button>
+
+</div>
+
+<div class="card">
+
+<input type="number" id="buscar" placeholder="Buscar número">
+
+<div class="stats">
+Vendidos: <span id="vendidos">0</span> / 300<br>
+Progreso: <span id="porcentaje">0</span>%
+</div>
+
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+
+Muchas gracias por tu ayuda y por apoyar este viaje tan importante.
+Cada número comprado acerca un poco más este sueño. 🙏
+
+</footer>
+
+<script>
+
+const total = 300
+let admin = false
+
+let vendidos = JSON.parse(localStorage.getItem("vendidos")) || []
+
+const grid = document.getElementById("grid")
+const vendidosText = document.getElementById("vendidos")
+const porcentajeText = document.getElementById("porcentaje")
+
+function guardar(){
+localStorage.setItem("vendidos",JSON.stringify(vendidos))
+actualizarStats()
+}
+
+function actualizarStats(){
+
+let cantidad = vendidos.length
+vendidosText.innerText = cantidad
+
+let porcentaje = ((cantidad/total)*100).toFixed(1)
+porcentajeText.innerText = porcentaje
+
+}
+
+function crearNumeros(){
+
+for(let i=1;i<=total;i++){
+
+let div = document.createElement("div")
+
+div.className="number"
+div.innerText=i
+div.id="num"+i
+
+if(vendidos.includes(i)){
+div.classList.add("sold")
+}
+
+div.onclick=()=>{
+
+if(!admin) return
+
+if(vendidos.includes(i)){
+
+vendidos = vendidos.filter(n=>n!==i)
+div.classList.remove("sold")
+
+}else{
+
+vendidos.push(i)
+div.classList.add("sold")
+
+}
+
+guardar()
+
+}
+
+grid.appendChild(div)
+
+}
+
+}
+const pineapple = "rifaJere155394400"
+function activarAdmin(){
+
+let intento = prompt("Contraseña de organizador")
+
+if(intento===pineapple){
+
+admin=true
+alert("Modo organizador activado")
+
+}else{
+
+alert("Contraseña incorrecta")
+
+}
+
+}
+
+document.getElementById("buscar").addEventListener("input",function(){
+
+let valor = this.value
+
+document.querySelectorAll(".number").forEach(n=>{
+
+n.style.opacity="0.3"
+
+})
+
+if(valor===""){
+
+document.querySelectorAll(".number").forEach(n=>{
+
+n.style.opacity="1"
+
+})
+
+return
+}
+
+let encontrado = document.getElementById("num"+valor)
+
+if(encontrado){
+
+encontrado.style.opacity="1"
+encontrado.scrollIntoView({behavior:"smooth",block:"center"})
+
+}
+
+})
+
+crearNumeros()
+actualizarStats()
+
+</script>
+
+</body>
+</html>
